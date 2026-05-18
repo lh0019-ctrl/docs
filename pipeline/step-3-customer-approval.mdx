@@ -1,0 +1,30 @@
+---
+title: "Step 3 — Customer Brand JSON Approval"
+description: "Agency owner sends a visual Brand JSON preview to the customer and waits for written approval."
+---
+
+# Step 3 — Customer Brand JSON Approval
+
+**Owner:** Agency owner (HITL — always)
+**Inputs:** Corrected `mandates/[client-name]-brand.json` from Step 2
+**Gate:** Customer written approval → set `approved_by_customer: true` in Brand JSON
+
+## Process
+
+1. Generate a visual Brand JSON preview (color swatches, logo, fonts, contact info)
+2. Email preview to customer
+3. Wait for written approval — **48h window**
+4. If no response at 48h: send one follow-up
+5. If no response 24h after follow-up: mark project `PAUSED` in `mandates/progress_tracker.md`
+
+## One Revision Round
+
+One round of customer-requested corrections is permitted. After corrections, re-send for written approval.
+
+## On Approval
+
+Set `approved_by_customer: true` in `mandates/[client-name]-brand.json`.
+
+<Warning>
+**Do not start Step 4 without `approved_by_customer: true`.** Claude will not generate the site scaffold without this field set.
+</Warning>

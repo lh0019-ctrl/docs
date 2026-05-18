@@ -1,0 +1,32 @@
+---
+title: "Step 1 — Brand Extraction"
+description: "Claude scrapes the client's existing website and outputs Brand JSON."
+---
+
+# Step 1 — Brand Extraction
+
+**Agent:** Claude (Builder)  
+**Inputs:** Client URL from `mandates/[client-name]-intake.md`  
+**Outputs:** `mandates/[client-name]-brand.json`
+
+## What Happens
+
+Claude runs a Puppeteer/Playwright scraper against the client's existing website and extracts brand data into a structured Brand JSON file.
+
+## Key Output Field
+
+`extraction_confidence` is set by Claude based on how much usable data the scraper found:
+
+| Value | Meaning | Next step |
+|---|---|---|
+| `"high"` | Clear brand signals found | Proceed to Step 2 → Step 3 |
+| `"medium"` | Most fields extracted, some gaps | Proceed to Step 2 → Step 3 |
+| `"low"` | Insufficient data | Halt at Step 2. Manual brand interview required. |
+
+<Warning>
+If `extraction_confidence: "low"`: skip Step 3 entirely. Halt at Step 2 until the agency owner completes the Brand JSON manually using the brand interview template. Do not proceed without `extraction_confidence` updated to `"medium"` or `"high"`.
+</Warning>
+
+## Output: Build Summary
+
+Claude writes `reports/build_summary.md` on completion. Gemini reads this to confirm Step 1 is complete before writing the Step 2 mandate.

@@ -1,0 +1,51 @@
+---
+title: "Step 9 — Lighthouse CI Gate"
+description: "Codex runs Lighthouse against the staging URL. Site must score 90+ mobile to proceed."
+---
+
+# Step 9 — Lighthouse CI Gate
+
+**Agent:** Codex (Mode B — Reviewer)  
+**Inputs:** Vercel staging URL  
+**Outputs:** `reports/review_report.md`
+
+## Pass Criteria
+
+| Metric | Threshold |
+|---|---|
+| Lighthouse mobile score | **90+** |
+| LCP | \< 2.5s |
+| CLS | \< 0.1 |
+| INP | \< 200ms |
+
+All four must pass. Failing any one results in REJECTED.
+
+## Prerequisites
+
+- Site must be deployed to Vercel (staging URL required)
+- Lighthouse must be installed: `npm install --save-dev lighthouse`
+- Step 8a must be APPROVED by agency owner
+
+## Command
+
+```bash
+./node_modules/.bin/lighthouse <staging-url> \
+  --form-factor mobile \
+  --output json \
+  --output-path reports/lighthouse-[client].json
+```
+
+## Verdict
+
+**APPROVED:** All four metrics pass → Gemini advances to Step 10.
+
+**REJECTED:** Any metric fails → Gemini writes a corrective mandate to Claude with the specific failing metrics and values. Claude addresses the performance issues and the step is re-reviewed.
+
+<Info>
+Step 9 belongs exclusively to Codex **Mode B (Reviewer)**. It is not a Mode A (Builder) task. Codex does not fix performance issues — it only reports them.
+</Info>
+
+## See Also
+
+- [Lighthouse Setup](/setup/lighthouse)
+- [Rejection Loop](/agents/rejection-loop)

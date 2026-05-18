@@ -1,0 +1,50 @@
+---
+title: "HITL Gates"
+description: "Every point in the pipeline where a human must explicitly approve before work continues."
+---
+
+# HITL Gates
+
+HITL (Human-in-the-Loop) gates are mandatory approval checkpoints. **No pipeline step proceeds without explicit human approval at a gate.**
+
+## The Gates
+
+| Gate | Step | Who approves | What they review |
+|---|---|---|---|
+| Mandate approval | Before every step | Agency owner | The mandate in `mandates/current_task.md` |
+| Brand JSON QA | Step 2 | Agency owner | Every field in `mandates/[client]-brand.json` |
+| Customer brand approval | Step 3 | Customer | Visual Brand JSON preview |
+| Copy review | Step 5 | Agency owner | All generated copy before sending to customer |
+| Customer copy approval | Step 6 | Customer | Copy Google Doc |
+| Automation technical review | Step 8a | Agency owner | `reports/[client]-automation-config.md` + live test evidence |
+| QA manual items | Step 10 | Agency owner | Links, forms, booking widget, Loom walkthrough |
+
+## Approval Word
+
+The only accepted approval signal is the word **APPROVE** typed exactly.
+
+> "yes", "ok", "sure", "go ahead", "looks good" are **not** approval. They are treated as corrections.
+
+## Step 8a — The Critical Gate
+
+Step 8a is the most consequential HITL gate. It blocks Step 9 (Lighthouse CI) and prevents a defective automation setup from reaching the client.
+
+Agency owner must verify:
+- Live test timestamp and evidence are present in the config report
+- Automation triggered and SMS/email received within spec
+- Security checklist items confirmed (WAF, Turnstile, Doppler)
+- No API keys visible in Make scenario exports or config notes
+
+<Warning>
+Codex **cannot** review its own backend work (Mode B reviews Claude builds only). Step 8a is the only acceptance gate for Step 8. Do not skip it.
+</Warning>
+
+## Customer Approval SLA
+
+At Steps 3 and 6:
+
+1. Send approval request to customer
+2. **48h window** — if no response, send one follow-up
+3. **24h after follow-up** with no response → project marked `PAUSED` in `mandates/progress_tracker.md`
+4. SLA clock stops during pause
+5. Do not advance pipeline until written approval is received

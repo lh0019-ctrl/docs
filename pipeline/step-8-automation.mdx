@@ -1,0 +1,33 @@
+---
+title: "Step 8 — Automation Setup + Live Test"
+description: "Codex (Mode A) configures Make, Twilio, and Calendly/Google Calendar. Runs a live test."
+---
+
+# Step 8 — Automation Setup + Live Test
+
+**Agent:** Codex (Mode A — Backend Builder)
+**Inputs:** Intake form automation choice, customer calendar credentials
+**Outputs:** `reports/[client-name]-automation-config.md` with live test evidence
+
+## Option A — Booking Automation
+
+1. Google Calendar OAuth or Calendly embed — verify customer credentials
+2. Make scenario: form submission → confirmation email + 24h reminder SMS
+3. Twilio SMS configuration — test message delivery
+4. Live booking test: submit test appointment, confirm confirmation email + SMS arrive
+
+## Option B — Missed-Call Text-Back
+
+1. Twilio number provisioned for customer
+2. Make scenario: call webhook → SMS in < 60 seconds
+3. Live test: call from external phone, ring unanswered, confirm SMS within 60s
+
+## Security Checklist
+
+- [ ] Cloudflare WAF OWASP Core Rule Set enabled on staging domain
+- [ ] Cloudflare Turnstile active on all contact and booking forms
+- [ ] Rate limiting on all form submission endpoints
+- [ ] All API keys in Doppler/1Password — none in source code or committed env files
+- [ ] CSP headers present in `next.config.js`
+
+After completion, Step 8a HITL review is mandatory before Step 9 proceeds.

@@ -1,0 +1,110 @@
+---
+title: "External Services"
+description: "Account setup and configuration for all third-party services used in the V1 pipeline."
+---
+
+# External Services
+
+These services are required at specific pipeline steps. You do not need all of them before starting — only at the step they are used.
+
+## When You Need Each Service
+
+| Service | Step | Blocks |
+|---|---|---|
+| **Vercel** | Before Step 9 | Lighthouse CI requires a staging URL |
+| **Make** | Step 8 | Automation scenarios |
+| **Twilio** | Step 8 | SMS delivery |
+| **Calendly or Google Calendar** | Step 8, Option A | Booking widget |
+| **SEMrush** | Step 7 | SEO audit data |
+| **Ahrefs** | Step 7 (fallback) | Only if SEMrush API fails |
+| **Doppler** | Before Step 8 | Secret management in production |
+| **Cloudflare** | Step 8 | WAF and Turnstile |
+
+---
+
+## Vercel
+
+1. Create account at [vercel.com](https://vercel.com)
+2. Install CLI: `npm install -g vercel`
+3. In the project root: `vercel` — follow prompts to link the project
+4. Every `git push` to `main` will trigger a deployment
+5. Copy the preview URL for Step 9 Lighthouse audit
+
+---
+
+## Make (Integromat)
+
+1. Create account at [make.com](https://make.com) — free tier supports V1
+2. For Option A (booking): build scenario `form submission → email + SMS`
+3. For Option B (missed-call): build scenario `call webhook → SMS < 60s`
+4. Note all scenario IDs — they go in `reports/[client]-automation-config.md`
+
+---
+
+## Twilio
+
+1. Create account at [twilio.com](https://www.twilio.com)
+2. Provision a phone number for the client
+3. Copy Account SID and Auth Token → store in Doppler or `.env.local`
+4. Live test: send a test SMS to confirm delivery
+
+<Warning>
+Twilio credentials must go into Doppler or `.env.local` — never hardcoded, never in Make scenario exports or config notes visible in `reports/`.
+</Warning>
+
+---
+
+## Calendly / Google Calendar
+
+The client provides their own credentials:
+
+- **Calendly:** Client shares their Calendly embed URL or API key
+- **Google Calendar:** Client provides OAuth consent — you configure the connection in Make
+
+---
+
+## SEMrush
+
+1. Create account at [semrush.com](https://www.semrush.com)
+2. Go to **API** section → copy your API key
+3. Store in Doppler/`.env.local` as `SEMRUSH_API_KEY`
+4. Claude uses this in Step 7 to pull keyword rankings and competitor data
+
+**Ahrefs** is the fallback — only set it up if SEMrush API calls fail during Step 7.
+
+---
+
+## Doppler (Production Secret Management)
+
+For production, use Doppler instead of `.env.local`:
+
+1. Create account at [doppler.com](https://www.doppler.com) — free tier available
+2. Create a project → add all secrets from `.env.local`
+3. Connect Vercel project to Doppler in the Doppler dashboard
+4. Vercel will pull secrets from Doppler on every deploy
+
+---
+
+## Cloudflare
+
+Required for Step 8 security checklist:
+
+1. Add the client's domain to Cloudflare
+2. Enable **WAF → OWASP Core Rule Set**
+3. Enable **Turnstile** on all contact and booking forms
+4. Set rate limiting on form submission endpoints
+
+The Step 8 security checklist in `agents/codex_system_prompt.md` verifies all of these before Step 8 is marked complete.
+
+---
+
+## Shortest Path to First Client Run
+
+You only need these to run Steps 1–9:
+
+1. ✅ Supabase (admin API + database)
+2. ✅ Vercel (staging URL for Lighthouse)
+3. ✅ Client intake file (`mandates/[client]-intake.md`)
+4. ✅ Lighthouse installed as devDependency
+
+Twilio, Make, SEMrush, and Cloudflare can wait until Steps 7 and 8 are mandated.

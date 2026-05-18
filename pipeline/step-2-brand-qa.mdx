@@ -1,0 +1,40 @@
+---
+title: "Step 2 — Brand JSON QA"
+description: "Agency owner reviews and corrects every field in the Brand JSON. Always a HITL step."
+---
+
+# Step 2 — Brand JSON QA
+
+**Owner:** Agency owner (HITL — always)  
+**Inputs:** `mandates/[client-name]-brand.json`  
+**Outputs:** Corrected `mandates/[client-name]-brand.json` + `reports/[client-name]-brand-qa.md`
+
+## What the Agency Owner Does
+
+1. Open `mandates/[client-name]-brand.json`
+2. Review every field against the actual client brand
+3. Correct any mismatches (colors, fonts, logo URL, contact info, etc.)
+4. Confirm logo quality — must be PNG or SVG with transparent background
+5. Record all corrections in `reports/[client-name]-brand-qa.md`
+
+## QA Record Format
+
+```markdown
+# Brand QA — [client-name]
+
+**Reviewer:** [name]
+**Date:** [ISO 8601]
+
+## Corrections Made
+| Field | Original value | Corrected value | Reason |
+|---|---|---|---|
+| primary_color | #ff0000 | #c8102e | Matched actual brand guideline |
+```
+
+<Warning>
+QA metadata goes in `reports/[client-name]-brand-qa.md` — **not** in the Brand JSON itself. The Brand JSON schema is locked. Do not add reviewer fields to it.
+</Warning>
+
+## If `extraction_confidence: "low"`
+
+Do not proceed to Step 3. The agency owner completes the entire Brand JSON manually using the brand interview template. Every required field must be filled before moving forward. Update `extraction_confidence` to `"medium"` or `"high"` when complete.

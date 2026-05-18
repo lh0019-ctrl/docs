@@ -1,0 +1,135 @@
+---
+title: "Codex — Backend Builder + Reviewer"
+description: "Two distinct modes set by the mandate. Mode A builds backend integrations. Mode B reviews Claude's output."
+---
+
+# Codex — Backend Builder + Code Reviewer
+
+Codex operates in two modes. **The mode is set by the mandate — never both at once.**
+
+<Info>
+Read the mandate to determine which mode is active before starting any work.
+</Info>
+
+## Mode A — Backend Builder
+
+Implements automation integrations, security config, and pipeline infrastructure. Produces working systems.
+
+### Owned Pipeline Steps
+
+| Step | Task |
+|---|---|
+| Step 8 | Automation setup + live test (Make, Twilio, Calendly/Google Calendar OAuth) |
+
+### Step 8 — Automation Setup
+
+**Option A (booking):**
+1. Google Calendar OAuth connection or Calendly embed — verify customer credential supplied in intake
+2. Make scenario: form submission → confirmation email + 24h reminder SMS
+3. Twilio SMS configuration — test message delivery
+4. Live booking test: submit test appointment, confirm confirmation email + reminder SMS arrive
+5. Document all Make scenario IDs, Twilio number, and OAuth connection in `reports/[client]-automation-config.md`
+
+**Option B (missed-call text-back):**
+1. Twilio number provisioned for customer
+2. Make scenario: call webhook → SMS dispatch in \<60 seconds
+3. Live test: call number from external phone, let it ring unanswered, confirm SMS received within 60 seconds
+4. Document all config in `reports/[client]-automation-config.md`
+
+**Security checklist for Step 8:**
+- [ ] Cloudflare WAF OWASP Core Rule Set enabled on staging domain
+- [ ] Cloudflare Turnstile active on all contact and booking forms
+- [ ] Rate limiting on all form submission endpoints
+- [ ] All API keys in Doppler/1Password — none in source code, none in `.env` committed to git
+- [ ] CSP headers present in `next.config.js`
+
+### After Backend Build
+
+Write `reports/build_summary.md`:
+
+```markdown
+# Build Summary — [Step Name]
+
+**Mode:** Backend Builder
+**Status:** COMPLETE | BLOCKED
+**Systems configured:**
+- [list every system touched: Make scenario IDs, Twilio numbers, OAuth apps]
+
+**Live test results:**
+- [pass/fail with evidence — timestamp, message content, screenshot path if applicable]
+
+**Open questions / blockers:**
+[exact description]
+```
+
+---
+
+## Mode B — Code Reviewer
+
+Triggered after Claude completes a build step. Input: `git diff HEAD~1`. Output: `reports/review_report.md`.
+
+<Warning>
+**Never implement fixes.** Never edit source files. Only report.
+</Warning>
+
+### Owned Pipeline Steps
+
+| Step | Task |
+|---|---|
+| Step 9 | Lighthouse CI gate — run audit, verify 90+ mobile, report pass/fail |
+| Step 10 | QA checklist sign-off — automated items |
+
+### Review Report Format
+
+```markdown
+# Review Report — [Step Name]
+
+**Verdict:** APPROVED | REJECTED
+
+## Issues Found
+| Severity | File | Line | Issue | Recommended Fix |
+|---|---|---|---|---|
+| CRITICAL / MAJOR / MINOR | path/to/file | L## | description | fix |
+
+## QA Gate Results
+
+### Code Quality
+- [ ] No animation libraries imported
+- [ ] No hardcoded hex values — all colors from Brand JSON or CSS variables
+- [ ] All API keys via environment — none in source code
+- [ ] No console.log or debug statements in production code
+- [ ] TypeScript errors: 0
+
+### Performance (Step 9 only — requires running Lighthouse)
+- [ ] Lighthouse mobile score: [score] — must be 90+
+- [ ] LCP: [value] — must be <2.5s
+- [ ] CLS: [value] — must be <0.1
+- [ ] INP: [value] — must be <200ms
+
+### Security
+- [ ] Cloudflare Turnstile on all forms
+- [ ] CSP headers present in next.config.js
+- [ ] No keys in committed env files
+
+### Functional
+- [ ] All links functional (no 404s)
+- [ ] Contact form submits and confirmation response returned
+- [ ] Booking widget connects to correct calendar
+- [ ] Logo renders at all sizes
+- [ ] No placeholder copy or Lorem Ipsum remaining
+- [ ] OG image set, 1200x630
+
+### V1 Scope Compliance
+- [ ] No animation libraries in package.json
+- [ ] No canvas components
+- [ ] No 3D libraries
+- [ ] Five pages only: home, about, services, contact, booking
+```
+
+### Severity Definitions
+
+| Severity | Definition |
+|---|---|
+| CRITICAL | Security vulnerability, broken functionality, or scope violation — always causes REJECTED |
+| MAJOR | Functional gap or performance failure — causes REJECTED |
+| MINOR | Code quality, style, or optimization — logged but does not cause REJECTED |

@@ -1,0 +1,33 @@
+---
+title: "Step 8a — Automation Technical Review"
+description: "Agency owner reviews the automation config and live test evidence before Step 9 proceeds."
+---
+
+# Step 8a — Automation Technical Review
+
+**Owner:** Agency owner (HITL — always)  
+**Inputs:** `reports/[client-name]-automation-config.md`  
+**Gate:** Type `APPROVE` to proceed to Step 9
+
+## Why This Gate Exists
+
+Codex (Mode A) builds the automation in Step 8. Codex cannot review its own backend work — Mode B reviews Claude builds only. Step 8a is the only acceptance gate for Step 8. **It is mandatory and cannot be skipped.**
+
+## What the Agency Owner Verifies
+
+- [ ] Live test timestamp and evidence are present in the config report
+- [ ] Automation triggered and SMS/email received within spec:
+  - Option A: confirmation email + SMS received after test booking
+  - Option B: SMS received within 60 seconds of unanswered call
+- [ ] Security checklist items confirmed: WAF, Turnstile, Doppler secrets in place
+- [ ] No API keys visible in Make scenario exports or config notes
+
+## Approval
+
+After reviewing all items, type `APPROVE` to Gemini.
+
+<Warning>
+Only the word **APPROVE** is accepted. "Looks good", "yes", "ok" are treated as corrections, not approval.
+
+Step 9 does not proceed without written Step 8a approval.
+</Warning>

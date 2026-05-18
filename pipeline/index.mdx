@@ -1,0 +1,82 @@
+---
+title: "Pipeline Overview"
+description: "The Webbuilder V1 client delivery pipeline — from intake to delivery in 11 mandatory steps."
+---
+
+# Webbuilder Build Pipeline (V1)
+
+One client project, start to finish. Every step is mandatory. No step is skipped.
+
+<Info>
+**V1 stack:** Next.js 14, Tailwind CSS, GPT-4o, Puppeteer/Playwright, Vercel, Make, Twilio, Calendly/Google Calendar.
+
+**Not in V1:** Framer Motion, GSAP, Remotion, canvas animations, any animation library.
+</Info>
+
+## The 11 Steps
+
+<Steps>
+  <Step title="Brand Extraction">
+    Claude runs a Puppeteer/Playwright scraper on the client's existing site and outputs Brand JSON.
+  </Step>
+  <Step title="Brand JSON QA (HITL)">
+    Agency owner reviews and corrects every field in the Brand JSON.
+  </Step>
+  <Step title="Customer Brand JSON Approval (HITL)">
+    Agency owner emails a visual preview to the customer and waits for written approval.
+  </Step>
+  <Step title="Site Scaffold Generation">
+    Claude generates the Next.js 14 site parameterized by the approved Brand JSON.
+  </Step>
+  <Step title="Copy Generation + Agency Review">
+    Claude builds GPT-4o prompts and generates production copy. Agency owner reviews before sending.
+  </Step>
+  <Step title="Customer Copy Approval (HITL)">
+    Agency owner sends a copy Google Doc to the customer and waits for written approval.
+  </Step>
+  <Step title="SEO Audit Data Pull + Assembly">
+    Claude pulls SEMrush data and assembles the SEO audit report.
+  </Step>
+  <Step title="Automation Setup + Live Test">
+    Codex (Mode A) configures Make, Twilio, and Calendly/Google Calendar. Runs a live test.
+  </Step>
+  <Step title="Automation Technical Review (HITL)">
+    Agency owner reads the automation config report and verifies live test evidence. Types APPROVE.
+  </Step>
+  <Step title="Lighthouse CI Gate">
+    Codex (Mode B) runs Lighthouse. Site must score 90+ mobile before proceeding.
+  </Step>
+  <Step title="QA Checklist Sign-Off">
+    Codex runs automated checks. Agency owner completes manual items and records a Loom walkthrough.
+  </Step>
+</Steps>
+
+After Step 11: Claude assembles the delivery email package and the agency owner sends it to the client.
+
+## Prerequisites
+
+Before starting Step 1, confirm these are in place:
+
+| Requirement | Location |
+|---|---|
+| Client intake form complete | `mandates/[client-name]-intake.md` |
+| SEMrush + Ahrefs API accounts active | External |
+| Vercel, Doppler, Twilio, Make accounts active | External |
+| Brand JSON reference schema present | `mandates/brand-schema.json` |
+
+## Step Ownership
+
+| Step | Agent | HITL? |
+|---|---|---|
+| 1 | Claude (Builder) | — |
+| 2 | Agency owner | ✅ Always |
+| 3 | Agency owner | ✅ Always |
+| 4 | Claude (Builder) | — |
+| 5 | Claude (Builder) + agency review | ✅ Review |
+| 6 | Agency owner | ✅ Always |
+| 7 | Claude (Builder) | — |
+| 8 | Codex (Mode A — Backend Builder) | — |
+| 8a | Agency owner | ✅ Always |
+| 9 | Codex (Mode B — Reviewer) | — |
+| 10 | Codex (Mode B) + agency owner | ✅ Manual items |
+| 11 | Claude (Builder) | — |

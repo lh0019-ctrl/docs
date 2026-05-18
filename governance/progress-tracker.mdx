@@ -1,0 +1,57 @@
+---
+title: "Progress Tracker"
+description: "The file Gemini reads at the start of every loop to determine the next pipeline step."
+---
+
+# Progress Tracker
+
+`mandates/progress_tracker.md` is the single source of truth for where a project is in the pipeline.
+
+## Purpose
+
+- Gemini reads it at step 1 of every loop
+- It determines what mandate to write next
+- It tracks rejection counts per step
+- It records PAUSED state for customer non-response
+
+## Required Structure
+
+```markdown
+# Progress Tracker — [client-name]
+
+**Project:** [client-name]
+**Started:** [ISO 8601]
+**Current step:** [step number]
+**Status:** ACTIVE | PAUSED | HALTED | COMPLETE
+
+## Step History
+
+| Step | Status | Completed | Notes |
+|---|---|---|---|
+| 1 | COMPLETE | 2026-05-01 | extraction_confidence: medium |
+| 2 | COMPLETE | 2026-05-02 | — |
+| 3 | COMPLETE | 2026-05-04 | Customer approved via email |
+| 4 | IN PROGRESS | — | — |
+
+## Rejection Counters
+
+| Step | Rejection count |
+|---|---|
+| 4 | 1 |
+
+## Pause Log
+
+| Step | Paused at | Reason | Resumed at |
+|---|---|---|---|
+| 3 | 2026-05-03 | Customer non-response | 2026-05-04 |
+```
+
+## Rejection Counter Rules
+
+- Counter incremented by Gemini immediately after reading a REJECTED report — before deciding what to do next
+- If any step counter reaches 3: pipeline halts, Gemini displays full rejection history, waits for manual intervention
+- Counters are **per step** — a rejection on Step 4 does not affect Step 7's counter
+
+<Warning>
+`mandates/progress_tracker.md` **must exist** before the pipeline can start. Gemini cannot write the first mandate without it. Create it manually when onboarding a new client project.
+</Warning>

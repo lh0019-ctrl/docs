@@ -1,0 +1,65 @@
+---
+title: "Mandate Format"
+description: "The exact structure Gemini uses when writing a mandate to mandates/current_task.md."
+---
+
+# Mandate Format
+
+Every mandate Gemini writes to `mandates/current_task.md` must follow this exact structure. No sections are optional.
+
+## Template
+
+```markdown
+# Mandate — [Step Name]
+
+**Project:** [client-name]
+**Date:** [ISO 8601]
+**Assigned to:** Claude | Codex
+**Pipeline step:** [step number and name from orchestration_loop.md]
+
+## Task
+[Single sentence: what to build or what to review]
+
+## Inputs
+[Exact file paths the agent must read before starting]
+
+## Outputs
+[Exact file paths the agent must produce]
+
+## Acceptance Criteria
+[Numbered list of specific, testable conditions. Each must be verifiable without judgment.]
+
+## Skills
+[List of skill files in skills/ the agent must read before starting this task]
+
+## Constraints
+[What the agent must NOT do — explicit scope fence]
+
+## Corrective Instructions (only populated on rejection)
+[Codex findings from prior review_report.md — copied verbatim]
+```
+
+## Field Rules
+
+| Field | Rule |
+|---|---|
+| **Task** | One sentence only. If it takes two sentences, the task is too broad. |
+| **Inputs** | Exact paths. Not descriptions — actual relative file paths. |
+| **Outputs** | Exact paths the agent must create or modify. |
+| **Acceptance Criteria** | Numbered, testable, binary. "Looks good" is not a criterion. |
+| **Skills** | List every skill file — agents skip skills they are not told to read. |
+| **Constraints** | The scope fence. Everything the agent must not touch, even if it seems related. |
+| **Corrective Instructions** | Only present on a rejection re-run. Verbatim from `reports/review_report.md`. |
+
+## HITL Display
+
+After writing the mandate, Gemini shows:
+
+```
+MANDATE READY — [Step Name]
+Assigned to: [Claude | Codex]
+
+[paste mandate contents]
+
+Type APPROVE to proceed, or provide corrections.
+```

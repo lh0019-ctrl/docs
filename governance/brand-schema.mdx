@@ -1,0 +1,61 @@
+---
+title: "Brand Schema"
+description: "The locked Brand JSON schema — the canonical input to site scaffold generation."
+---
+
+# Brand Schema
+
+File: `mandates/brand-schema.json`
+
+The Brand JSON schema is **locked**. Do not add or remove fields without a deliberate schema change decision. All downstream steps (Steps 4–11) depend on its shape.
+
+## Required Fields
+
+All fields below are required. Missing any of them blocks all downstream steps.
+
+| Field | Type | Notes |
+|---|---|---|
+| `extraction_confidence` | `"low" \| "medium" \| "high"` | Set by Claude in Step 1. If `"low"`, Step 3 is skipped and Step 2 halts until manual completion. |
+| `approved_by_customer` | `boolean` | Must be `true` before Step 4 can start. |
+| `business_name` | string | Legal business name |
+| `domain` | string | Current website domain |
+| `vertical` | `"dental" \| "hvac" \| "legal"` | Determines template family |
+| `primary_color` | string (hex) | Brand primary color |
+| `accent_color` | string (hex) | Brand accent color |
+| `heading_font.name` | string | |
+| `heading_font.source` | string | `"google"`, `"system"`, or URL |
+| `body_font.name` | string | |
+| `body_font.source` | string | |
+| `logo.url` | string | Must be PNG or SVG with transparent background |
+| `logo.format` | `"png" \| "svg"` | |
+| `logo.background` | `"transparent" \| "white"` | |
+| `tagline` | string | One-line brand tagline |
+| `primary_cta_label` | string | |
+| `primary_cta_href` | string | |
+| `phone` | string | |
+| `email` | string | |
+| `address_lines` | string[] | Array of address lines |
+| `service_areas` | string[] | List of service area names |
+
+## Blocking Fields
+
+These fields cause a complete downstream halt if missing or invalid:
+
+- `primary_color`, `background_color`, `text_color`
+- `primary_font.name`, `primary_font.source`
+- `logo.url`, `logo.format`, `logo.background`
+- `extraction_confidence`
+- `approved_by_customer: true` (must be `true`, not just present)
+
+## Where It Lives
+
+| Step | Action |
+|---|---|
+| Step 1 | Claude creates `mandates/[client-name]-brand.json` from scraper output |
+| Step 2 | Agency owner corrects fields in place. Corrections logged in `reports/[client-name]-brand-qa.md` |
+| Step 3 | Customer approves — `approved_by_customer` is set to `true` |
+| Steps 4–11 | Read-only input. Never modified after Step 3 approval. |
+
+<Warning>
+QA metadata (reviewer name, timestamp, corrections) goes in `reports/[client-name]-brand-qa.md` — **not** in the Brand JSON itself. The Brand JSON schema is locked and has no QA fields.
+</Warning>

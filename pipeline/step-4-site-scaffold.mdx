@@ -1,0 +1,23 @@
+---
+title: "Step 4 — Site Scaffold Generation"
+description: "Claude generates the Next.js 14 site parameterized by the approved Brand JSON."
+---
+
+# Step 4 — Site Scaffold Generation
+
+**Agent:** Claude (Builder)
+**Inputs:** `mandates/[client-name]-brand.json` (must have `approved_by_customer: true`)
+**Outputs:** Next.js 14 project at `projects/[client-name]/`
+**Skills:** `skills/ui-ux-pro-max.md`
+**Review:** Codex Mode B review required after completion
+
+## V1 Rules
+
+- Framework: Next.js 14 App Router only
+- Styling: Tailwind CSS parameterized by Brand JSON — no inline styles
+- No animation libraries whatsoever — Tailwind transition utilities only
+- One template per vertical: `dental` | `hvac` | `legal`
+- Two layout variants: `minimal` | `bold`
+- Five pages only: home, about, services, contact, booking CTA
+- All API keys via environment variables — never in source code
+- Lighthouse mobile 90+ is a hard gate — do not mark complete if below 90

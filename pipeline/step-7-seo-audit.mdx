@@ -1,0 +1,28 @@
+---
+title: "Step 7 — SEO Audit Data Pull + Assembly"
+description: "Claude pulls SEMrush data and assembles the SEO audit report."
+---
+
+# Step 7 — SEO Audit Data Pull + Assembly
+
+**Agent:** Claude (Builder)
+**Inputs:** Client URL, competitors from intake, `mandates/[client-name]-brand.json`
+**Outputs:** `reports/[client-name]-seo-audit.pdf`
+**Review:** Codex Mode B review required after completion
+
+## Data Sources
+
+1. **SEMrush API** — keyword rankings, competitor gap analysis, backlink overview
+2. **Ahrefs** — fallback if SEMrush API fails
+3. **Lighthouse CI** — performance audit on the client's existing site
+4. **Google Places API** — Google Business Profile score
+
+## Report Contents
+
+- Fixed report template
+- 3 prioritized action items
+- 90-day keyword recommendation
+
+## Requires
+
+`SEMRUSH_API_KEY` environment variable. See [External Services](/setup/external-services).

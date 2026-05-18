@@ -1,0 +1,72 @@
+---
+title: "Site Config Contract"
+description: "The published_site_config payload — the public-serving contract between the backend and the renderer."
+---
+
+# Published Site Config Contract
+
+Schema: `mandates/published-site-config.schema.json`  
+Example: `mandates/published-site-config.example.json`
+
+## Purpose
+
+`published_site_config` is the minimal public-serving contract for V1.
+
+It is not the whole business graph. It is the exact payload the public renderer needs after internal review, customer approval, and scaffold generation are complete.
+
+## Design Rules
+
+- Derived from internal workflow data — not edited directly by the public site
+- Versioned — each publish creates a new row, not an overwrite
+- Represents one publishable site state for one project
+- Stable enough for a future renderer or middleware to consume without reading internal admin tables
+
+## Top-Level Shape
+
+| Field | Description |
+|---|---|
+| `schema_version` | Contract version for renderers (`"1.1"`) |
+| `site` | Identity and lifecycle status for the served site |
+| `seo` | Minimum metadata for page head tags and previews |
+| `theme` | Rendering tokens — color, typography, visual treatment |
+| `experience` | Site-wide motion mode |
+| `assets` | Public image references available to the renderer |
+| `navigation` | Top-level nav items and primary CTA |
+| `contact` | Public contact information and service areas |
+| `pages.home` | Home page payload — layout variants, section config |
+
+## What This Contract Is NOT
+
+<Warning>
+This contract is the **published output only**. The following stay in workflow tables and snapshots:
+
+- Intake payload
+- Full Brand JSON
+- Approval history
+- Generation run log
+- Future-proof universal app schema
+</Warning>
+
+## Middleware Gate
+
+Do not build middleware until:
+
+1. A project has a canonical `published_site_configs` record in Supabase
+2. One config can be marked as the currently live version for that project
+3. The public renderer can render a page from the example shape without custom per-client code
+4. Auth and tenancy rules are clear — public serving must not touch internal admin data
+
+## Supabase Table
+
+The renderer reads from `published_site_configs`:
+
+```sql
+SELECT project_id, version_no, status, payload
+FROM published_site_configs
+WHERE status = 'published'
+  AND project_id = $1
+ORDER BY version_no DESC
+LIMIT 1;
+```
+
+The `WEBBUILDER_PROJECT_ID` environment variable scopes the renderer to the correct project. See [Environment Variables](/setup/env-vars).

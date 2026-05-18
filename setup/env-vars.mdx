@@ -1,0 +1,54 @@
+---
+title: "Environment Variables"
+description: "All environment variables required to run the Webbuilder renderer and admin API."
+---
+
+# Environment Variables
+
+Copy `.env.local.example` to `.env.local` and fill in every value before starting the dev server.
+
+```bash
+cp .env.local.example .env.local
+```
+
+## Required Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Your Supabase project URL (e.g. `https://xxxx.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Supabase anon/public key — safe to expose to the browser |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Supabase service role key — **never expose to the browser or commit to git** |
+| `WEBBUILDER_PROJECT_ID` | ✅ | UUID of the project row in the `projects` table to serve |
+| `ADMIN_API_SECRET` | ✅ | Shared secret for all `/api/*` admin routes |
+
+## Where to Find Them
+
+**Supabase keys:** Supabase dashboard → your project → **Settings → API**
+
+- `NEXT_PUBLIC_SUPABASE_URL` = Project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` = anon / public key
+- `SUPABASE_SERVICE_ROLE_KEY` = service_role key (secret tab)
+
+**`WEBBUILDER_PROJECT_ID`:** The `id` column of a row in the `projects` table. Create a project via the admin UI at `/admin/projects/new` first.
+
+**`ADMIN_API_SECRET`:** Any strong random string you choose. Generate one:
+```bash
+openssl rand -hex 32
+```
+
+## What Breaks Without Each Variable
+
+| Missing variable | Symptom |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public site falls back to local example config |
+| `SUPABASE_SERVICE_ROLE_KEY` | All admin API routes return `503 Supabase admin client unavailable` |
+| `WEBBUILDER_PROJECT_ID` | Public site serves the local example config instead of the real client site |
+| `ADMIN_API_SECRET` | All admin API routes return `401 Unauthorized` |
+
+## Security Rules
+
+<Warning>
+- `SUPABASE_SERVICE_ROLE_KEY` bypasses Row Level Security. Never expose it to the browser, never commit it to git.
+- `ADMIN_API_SECRET` should be treated like a password — rotate it if compromised.
+- In production, use Doppler or Vercel environment variable management. Do not use `.env.local` in production.
+</Warning>

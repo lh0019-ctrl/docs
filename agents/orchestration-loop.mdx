@@ -1,0 +1,65 @@
+---
+title: "Orchestration Loop"
+description: "How the Webbuilder pipeline runs — the step-by-step loop Gemini executes for every client project."
+---
+
+# Orchestration Loop
+
+The loop Gemini runs for every client project, from step 1 to delivery.
+
+## The Loop
+
+<Steps>
+  <Step title="Read state">
+    Gemini reads `mandates/progress_tracker.md` to determine the next pipeline step.
+  </Step>
+  <Step title="Write mandate">
+    Gemini writes the mandate to `mandates/current_task.md` using the [Mandate Format](/governance/mandate-format).
+  </Step>
+  <Step title="HITL Gate">
+    Gemini displays the mandate to the agency owner. **Nothing proceeds without explicit APPROVE.**
+  </Step>
+  <Step title="Invoke agent">
+    Agency owner approves → Antigravity invokes Claude Code or Codex pointing to `mandates/current_task.md`.
+  </Step>
+  <Step title="Agent completes">
+    Agent completes and writes its output report.
+  </Step>
+  <Step title="Review (build tasks only)">
+    If the mandate was a build task (Claude or Codex Mode A): Antigravity invokes Codex in Mode B for review.
+  </Step>
+  <Step title="Gemini reads review">
+    - **APPROVED** → update `mandates/progress_tracker.md`, return to step 1
+    - **REJECTED** → Increment rejection counter in `mandates/progress_tracker.md`. If count \< 3: copy Codex findings verbatim into mandate under `## Corrective Instructions` and return to step 3. If count = 3: Halt (see [Rejection Loop](/agents/rejection-loop)).
+  </Step>
+</Steps>
+
+## Artifact Locations
+
+| Artifact | Path | Owner |
+|---|---|---|
+| Project state | `mandates/progress_tracker.md` | Gemini |
+| Active mandate | `mandates/current_task.md` | Gemini |
+| Brand JSON | `mandates/[client-name]-brand.json` | Claude (Step 1), agency owner (Step 2), customer (Step 3) |
+| Brand QA record | `reports/[client-name]-brand-qa.md` | Agency owner (Step 2) |
+| Build summary | `reports/build_summary.md` | Claude or Codex (Mode A) |
+| Review report | `reports/review_report.md` | Codex (Mode B) |
+| Automation config | `reports/[client-name]-automation-config.md` | Codex (Mode A) |
+| Delivery package | `reports/[client-name]-delivery/` | Claude (Step 11) |
+
+## Special Cases
+
+**`extraction_confidence: "low"` on Brand JSON (Step 1)**
+
+Skip Step 3. Halt at Step 2. Agency owner completes Brand JSON manually using brand interview template. Gemini does not proceed until JSON is complete and `extraction_confidence` is updated to `"medium"` or `"high"` manually.
+
+**Customer non-response at Step 3 or Step 6**
+
+- 48h after sending: agency owner sends one follow-up
+- 24h after follow-up with no response: project marked PAUSED in `mandates/progress_tracker.md`
+- SLA clock does not run during pause
+- Do not advance pipeline
+
+**Step 8 — Automation Setup**
+
+Codex (Mode A) builds the automation. Codex cannot review its own backend work (Mode B reviews Claude builds only). The acceptance gate is a mandatory HITL review (Step 8a): agency owner reads `reports/[client]-automation-config.md` in full, verifies live test evidence, and types APPROVE before Step 9 is mandated.

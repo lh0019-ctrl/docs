@@ -1,0 +1,69 @@
+---
+title: "Lighthouse Setup"
+description: "Installing Lighthouse for Step 9 — the Lighthouse CI mobile performance gate."
+---
+
+# Lighthouse Setup
+
+Lighthouse is required for Step 9 of the pipeline. Codex (Mode B) runs it against the Vercel staging URL to verify a 90+ mobile score before the project can proceed to QA.
+
+## Install
+
+**Recommended: add as a devDependency** (reproducible across machines)
+
+```bash
+cd "/path/to/Mama "
+npm install --save-dev lighthouse
+```
+
+Run it via:
+```bash
+./node_modules/.bin/lighthouse <staging-url> --form-factor mobile --output json
+```
+
+**Alternative: global install**
+```bash
+npm install -g lighthouse
+lighthouse <staging-url> --form-factor mobile
+```
+
+## Pass Criteria (Step 9)
+
+| Metric | Threshold |
+|---|---|
+| Lighthouse mobile score | **90+** |
+| LCP (Largest Contentful Paint) | \< 2.5s |
+| CLS (Cumulative Layout Shift) | \< 0.1 |
+| INP (Interaction to Next Paint) | \< 200ms |
+
+If any metric fails, Codex issues REJECTED and the corrective mandate targets those specific metrics.
+
+## Important: Staging URL Required
+
+<Warning>
+Lighthouse must run against the **Vercel staging URL**, not localhost. Scores on localhost are inaccurate because network conditions, CDN, and edge caching are not present.
+
+Do not run Step 9 until the site is deployed to Vercel.
+</Warning>
+
+## Step 9 Mandate Template
+
+The mandate Gemini writes for Step 9 will look like:
+
+```markdown
+## Task
+Run Lighthouse mobile audit against [staging-url] and report pass/fail for the 90+ mobile gate.
+
+## Inputs
+- [staging-url]
+
+## Outputs
+- reports/review_report.md
+
+## Acceptance Criteria
+1. Lighthouse mobile score >= 90
+2. LCP < 2.5s
+3. CLS < 0.1
+4. INP < 200ms
+5. reports/review_report.md written with verdict APPROVED or REJECTED
+```

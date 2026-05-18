@@ -1,0 +1,76 @@
+---
+title: "Supabase Setup"
+description: "How to connect the Webbuilder renderer to Supabase and run the V1 schema."
+---
+
+# Supabase Setup
+
+Supabase provides the database for all project state, brand profiles, approval records, and published site configs.
+
+## 1. Create a Supabase Project
+
+1. Go to [supabase.com](https://supabase.com) and sign in
+2. Click **New project**
+3. Choose a name (e.g. `webbuilder-v1`) and a strong database password
+4. Select a region close to your Vercel deployment region
+5. Wait for the project to initialize (~2 minutes)
+
+## 2. Get Your API Keys
+
+Go to **Settings → API** in your Supabase project dashboard:
+
+| Key | Where to use |
+|---|---|
+| **Project URL** | `NEXT_PUBLIC_SUPABASE_URL` |
+| **anon / public key** | `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
+| **service_role key** | `SUPABASE_SERVICE_ROLE_KEY` |
+
+Copy these into your `.env.local`. See [Environment Variables](/setup/env-vars).
+
+## 3. Run the Schema
+
+1. In the Supabase dashboard, go to **SQL Editor**
+2. Click **New query**
+3. Open `mandates/webbuilder-v1-supabase-schema.sql` from the project repo
+4. Paste the entire contents into the SQL editor
+5. Click **Run**
+
+The schema creates these tables:
+
+| Table | Purpose |
+|---|---|
+| `clients` | Agency customer records |
+| `projects` | One fulfillment job per client |
+| `project_stage_events` | Append-only stage history |
+| `project_snapshots` | Versioned JSON payloads (intake, scrape, generation) |
+| `brand_profiles` | One active brand profile per project |
+| `brand_profile_versions` | Versioned Brand JSON records |
+| `brand_profile_overrides` | Field-level manual change provenance |
+| `project_assets` | Logo, photo, and PDF file references |
+| `approval_checkpoints` | Internal and customer approval gates |
+| `site_generation_runs` | Scaffold generation runs and staging URLs |
+| `published_site_configs` | Versioned public-serving payloads |
+| `activity_log` | Cross-table event log |
+
+## 4. Create Your First Client and Project
+
+1. Start the dev server: `npm run dev`
+2. Go to `http://localhost:3000/admin`
+3. Navigate to **Projects → New Project**
+4. Enter `ADMIN_API_SECRET`, click **Load Clients**
+5. If no clients exist yet, click **Add Client** to create one inline
+6. Fill in the project name and slug, click **Create Project**
+7. Copy the `id` of the created project → set it as `WEBBUILDER_PROJECT_ID` in `.env.local`
+
+## 5. Verify
+
+With all env vars set, restart the dev server and check:
+
+```bash
+curl http://localhost:3000/api/clients \
+  -H "Authorization: Bearer YOUR_ADMIN_API_SECRET"
+```
+
+Expected: `200` with a JSON array (empty or with your client).
+
+Previously this returned `503`. If it still does, double-check `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.

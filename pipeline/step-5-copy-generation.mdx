@@ -1,0 +1,26 @@
+---
+title: "Step 5 — Copy Generation + Agency Review"
+description: "Claude generates production copy via GPT-4o prompts. Agency owner reviews before sending to customer."
+---
+
+# Step 5 — Copy Generation + Agency Review
+
+**Agent:** Claude (Builder) + agency owner review (HITL)
+**Inputs:** `mandates/[client-name]-brand.json`, intake form, scaffolded project
+**Outputs:** All five pages with production copy
+**Skills:** `skills/enhanced-prompt.md`, `skills/awesome-design.md`, `skills/taste.md`
+
+## Process
+
+1. Claude builds GPT-4o prompts for each page and section using Brand JSON and intake data
+2. Claude runs prompts and inserts copy into the scaffold
+3. Claude writes `reports/build_summary.md`
+4. Agency owner reviews all copy before it goes to the customer
+
+## Agency Review
+
+The agency owner reviews for:
+- Factual accuracy against the intake form
+- Brand voice and tone consistency
+- No placeholder copy or Lorem Ipsum remaining
+- CTA text matches the client's actual booking/contact flow

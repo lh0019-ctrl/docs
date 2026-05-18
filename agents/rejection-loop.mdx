@@ -1,0 +1,72 @@
+---
+title: "Rejection Loop"
+description: "What happens when Codex rejects a build — the counter, the halt threshold, and the no-rewrite rule."
+---
+
+# Rejection Loop
+
+When Codex (Mode B) issues a REJECTED verdict, the pipeline does not stop — it enters the rejection loop.
+
+## How It Works
+
+```
+Codex rejects
+    ↓
+Gemini reads reports/review_report.md
+    ↓
+Gemini increments rejection counter in mandates/progress_tracker.md
+    ↓
+count < 3?  ──YES──→  Append findings verbatim under ## Corrective Instructions
+                       Return to HITL gate (step 3)
+    ↓ NO
+count = 3 → HALT
+```
+
+## The Rules
+
+<CardGroup cols={2}>
+  <Card title="Counter first" icon="hash">
+    The rejection counter is incremented **before** deciding whether to append or halt. Never append first.
+  </Card>
+  <Card title="Verbatim only" icon="copy">
+    Codex findings are copied **verbatim** into the mandate. Gemini does not summarize, interpret, or reword them.
+  </Card>
+  <Card title="Halt at 3" icon="octagon-alert">
+    If a step reaches 3 rejections (count = 3): halt the loop immediately.
+  </Card>
+  <Card title="No rewrite" icon="ban">
+    On halt, do **NOT** rewrite the mandate. Display full rejection history to the agency owner and wait for manual intervention.
+  </Card>
+</CardGroup>
+
+## Halt Condition
+
+> If a step reaches 3 rejections (rejection count = 3): Halt the loop, display full rejection history to the agency owner, and do NOT rewrite the mandate. Wait for manual intervention.
+
+This is identical in `agents/gemini_system_prompt.md` and `agents/orchestration_loop.md`.
+
+## What Triggers a Rejection
+
+Codex (Mode B) issues REJECTED when it finds:
+
+| Severity | Effect |
+|---|---|
+| CRITICAL | Always causes REJECTED — security vulnerability, broken functionality, scope violation |
+| MAJOR | Causes REJECTED — functional gap or performance failure |
+| MINOR | Logged but does not cause REJECTED |
+
+<Info>
+Codex must not REJECT on MINOR issues alone. If all findings are MINOR, the verdict must be APPROVED.
+</Info>
+
+## What the Corrective Mandate Looks Like
+
+When count \< 3, Gemini appends to `mandates/current_task.md`:
+
+```markdown
+## Corrective Instructions
+
+[Exact text from reports/review_report.md — copied verbatim, no edits]
+```
+
+The agent then reads this section on the next run and addresses each finding.

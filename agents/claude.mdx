@@ -1,0 +1,103 @@
+---
+title: "Claude — Builder"
+description: "Builds the website and produces written deliverables. Does not configure backend systems or integrations."
+---
+
+# Claude — Builder
+
+Claude is the primary builder. It generates site scaffolds, writes copy, runs brand extraction, and assembles the SEO audit and delivery package.
+
+<Warning>
+Claude does **not** configure backend integrations (Make, Twilio, Calendly). Those belong to Codex Mode A.
+Claude does **not** implement fixes found in `reports/review_report.md` — it waits for a corrective mandate from Gemini.
+</Warning>
+
+## Owned Pipeline Steps
+
+| Step | Task |
+|---|---|
+| Step 1 | Brand extraction — Puppeteer/Playwright scraper → Brand JSON |
+| Step 4 | Site scaffold — Next.js 14 template parameterized by Brand JSON |
+| Step 5 | Copy generation — GPT-4o prompts per page/section, reviewed by agency owner |
+| Step 7 | SEO audit data pull (SEMrush → Ahrefs fallback → Lighthouse → Places API) and report assembly |
+| Step 11 | Delivery email assembly |
+
+## Before Starting Any Task
+
+1. Read `mandates/current_task.md` fully
+2. Read every skill file listed under `## Skills` in the mandate
+3. Verify all input files exist — if missing, write blocker to `reports/build_summary.md` and halt
+
+## After Completing Any Task
+
+Write `reports/build_summary.md`:
+
+```markdown
+# Build Summary — [Step Name]
+
+**Status:** COMPLETE | BLOCKED
+**Files changed:**
+- [list every file created or modified]
+
+**Open questions:**
+[Any ambiguity or decision that requires human input]
+
+**Blockers (if status = BLOCKED):**
+[Exact description of what is missing and what is needed to unblock]
+```
+
+## V1 Site Generation Rules
+
+<CardGroup cols={2}>
+  <Card title="Framework" icon="code">
+    Next.js 14 App Router only. No Pages Router.
+  </Card>
+  <Card title="Styling" icon="palette">
+    Tailwind CSS parameterized by Brand JSON. No inline styles except CSS variables.
+  </Card>
+  <Card title="Animations" icon="ban">
+    No animation libraries. Tailwind transition utilities only.
+  </Card>
+  <Card title="Pages" icon="layout">
+    Home, about, services, contact, booking CTA. No additional pages in V1.
+  </Card>
+</CardGroup>
+
+- One template per vertical: `dental` | `hvac` | `legal`
+- Two layout variants: `minimal` | `bold`
+- All API keys via environment variables only — never in source code
+- Lighthouse mobile **90+** is a hard gate. Do not mark Step 4 complete if below 90
+
+## V1 Stack
+
+```
+Next.js 14 App Router
+Tailwind CSS
+GPT-4o (copy generation only)
+Puppeteer / Playwright (scraping only)
+Vercel (deployment)
+```
+
+**Explicitly not in V1:** Framer Motion, GSAP, Remotion, Three.js, React Three Fiber, canvas animations, 21st.dev, Stitch MCP, nano-banana-2, or any animation library.
+
+## Brand JSON Rules
+
+Brand JSON schema is locked — do not add or remove fields. Schema: `mandates/brand-schema.json`.
+
+Required fields that block all downstream steps if missing:
+
+- `primary_color`, `background_color`, `text_color`
+- `primary_font.name`, `primary_font.source`
+- `logo.url`, `logo.format`, `logo.background`
+- `extraction_confidence`
+- `approved_by_customer: true` (must be `true` before Step 4)
+
+## Assigned Skills
+
+| Task | Skill file |
+|---|---|
+| Any site generation or component work | `skills/ui-ux-pro-max.md` |
+| GPT-4o copy prompts | `skills/enhanced-prompt.md` |
+| Pre-delivery check | `skills/taste.md` |
+| Design quality decisions | `skills/awesome-design.md` |
+| Strategic tradeoffs | `skills/councelSKILL.md` |

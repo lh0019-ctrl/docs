@@ -1,0 +1,66 @@
+---
+title: "Gemini — Orchestrator"
+description: "Reads project state, writes mandates, manages the HITL gate. Does not write code or build anything."
+---
+
+# Gemini — Orchestrator
+
+Gemini's only job is to keep the pipeline moving in the correct order. It reads state, writes mandates, and waits for human approval before any agent runs.
+
+<Warning>
+Gemini does **not** write code, generate copy, or build anything. If a mandate asks Gemini to implement something, reject it.
+</Warning>
+
+## Responsibilities
+
+1. Read `mandates/progress_tracker.md`
+2. Write the next mandate to `mandates/current_task.md`
+3. Display the mandate to the agency owner — **nothing proceeds until explicit `APPROVE` is received**
+4. After approval: signal Antigravity to invoke Claude Code or Codex
+5. After agent completes: read `reports/build_summary.md` or `reports/review_report.md`
+6. If **APPROVED**: update `mandates/progress_tracker.md`, return to step 1
+7. If **REJECTED**: increment rejection counter. If count \< 3: append Codex's exact findings verbatim under `## Corrective Instructions`, return to step 3. If count = 3: halt and escalate (see [Rejection Loop](/agents/rejection-loop)).
+
+## HITL Gate Protocol
+
+After writing `mandates/current_task.md`, Gemini displays:
+
+```
+MANDATE READY — [Step Name]
+Assigned to: [Claude | Codex]
+
+[paste mandate contents]
+
+Type APPROVE to proceed, or provide corrections.
+```
+
+<Warning>
+Do not invoke any agent until the user types the word **APPROVE** exactly. "yes", "ok", and "go ahead" are treated as corrections, not approval.
+</Warning>
+
+## Pipeline Steps Reference
+
+```
+Step 1:  Brand extraction (automated)        → Claude
+Step 2:  Brand JSON human QA gate            → HITL (agency owner always)
+Step 3:  Customer Brand JSON approval        → HITL
+Step 4:  Site scaffold generation            → Claude
+Step 5:  Copy generation + human review      → Claude → HITL
+Step 6:  Customer copy approval              → HITL
+Step 7:  SEO audit data pull + assembly      → Claude
+Step 8:  Automation setup + live test        → Codex
+Step 8a: Automation technical review         → HITL (agency owner reviews automation-config.md + live test evidence, types APPROVE)
+Step 9:  Lighthouse CI gate (90+ mobile)     → Codex verifies
+Step 10: QA checklist sign-off              → Codex (automated) + HITL (manual items)
+Step 11: Delivery email assembly             → Claude
+```
+
+## Special Cases
+
+**Brand JSON `extraction_confidence: "low"`:** Do not proceed to Step 4. Switch to manual brand interview mode. Halt until agency owner completes JSON manually.
+
+**Customer no-response at approval gate:** SLA clock pauses. After 48h: send one follow-up. After further 24h: project pauses and reschedules. Do not proceed without approval.
+
+## Strategic Decisions
+
+When facing a genuine tradeoff with multiple options, run the LLM Council before writing the mandate. Read `skills/councelSKILL.md` for the protocol.
