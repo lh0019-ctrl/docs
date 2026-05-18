@@ -19,16 +19,12 @@ All fields below are required. Missing any of them blocks all downstream steps.
 | `approved_by_customer` | `boolean` | Must be `true` before Step 4 can start. |
 | `business_name` | string | Legal business name |
 | `domain` | string | Current website domain |
-| `vertical` | `"dental" \| "hvac" \| "legal"` | Determines template family |
+| `vertical` | `"dental" \| "hvac" \| "legal" \| "trade" \| "construction" \| "b2b-manufacturing"` | Determines template family |
 | `primary_color` | string (hex) | Brand primary color |
 | `accent_color` | string (hex) | Brand accent color |
-| `heading_font.name` | string | |
-| `heading_font.source` | string | `"google"`, `"system"`, or URL |
-| `body_font.name` | string | |
-| `body_font.source` | string | |
-| `logo.url` | string | Must be PNG or SVG with transparent background |
-| `logo.format` | `"png" \| "svg"` | |
-| `logo.background` | `"transparent" \| "white"` | |
+| `heading_font` | string | Font name (e.g. `"Inter"`, `"Playfair Display"`) |
+| `body_font` | string | Font name (e.g. `"Inter"`, `"Roboto"`) |
+| `logo_url` | string | Public URL to logo — PNG or SVG preferred |
 | `tagline` | string | One-line brand tagline |
 | `primary_cta_label` | string | |
 | `primary_cta_href` | string | |
@@ -37,13 +33,24 @@ All fields below are required. Missing any of them blocks all downstream steps.
 | `address_lines` | string[] | Array of address lines |
 | `service_areas` | string[] | List of service area names |
 
+## Supported V1 Verticals
+
+| Vertical | Description |
+|---|---|
+| `dental` | Family and cosmetic dental practices with booking-led local conversion |
+| `hvac` | Residential and commercial HVAC businesses with urgent phone-first lead capture |
+| `legal` | Law firms with trust-led positioning and consultation CTAs |
+| `trade` | Gerüstbau, Glas, and handwerk service companies with regional lead-gen |
+| `construction` | Premium builders and Massivholz firms with portfolio and consultation emphasis |
+| `b2b-manufacturing` | Industrial manufacturers with technical content and quote-request flows |
+
 ## Blocking Fields
 
 These fields cause a complete downstream halt if missing or invalid:
 
-- `primary_color`, `background_color`, `text_color`
-- `primary_font.name`, `primary_font.source`
-- `logo.url`, `logo.format`, `logo.background`
+- `primary_color`, `accent_color`
+- `heading_font`, `body_font`
+- `logo_url`
 - `extraction_confidence`
 - `approved_by_customer: true` (must be `true`, not just present)
 
